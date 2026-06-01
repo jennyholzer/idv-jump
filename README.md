@@ -27,7 +27,7 @@ A desktop tool for measuring jump distance and simulating mouse press duration i
 
 ```bash
 # Clone the repository
-git clone https://github.com/chenke/idv-jump.git
+git clone https://github.com/jennyholzer/idv-jump.git
 cd idv-jump
 
 # Install frontend dependencies

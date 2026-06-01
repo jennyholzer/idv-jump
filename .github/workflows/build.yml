@@ -1,4 +1,4 @@
-name: Build Windows
+name: Build Release
 
 on:
   push:
@@ -7,10 +7,31 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-windows:
+  build:
+    name: ${{ matrix.name }}
     permissions:
       contents: write
-    runs-on: windows-latest
+    runs-on: ${{ matrix.platform }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows x64
+            platform: windows-latest
+            args: ""
+            rust_target: ""
+            apple_signing_identity: ""
+          - name: macOS Apple Silicon
+            platform: macos-latest
+            args: --target aarch64-apple-darwin
+            rust_target: aarch64-apple-darwin
+            apple_signing_identity: "-"
+          - name: macOS Intel
+            platform: macos-latest
+            args: --target x86_64-apple-darwin
+            rust_target: x86_64-apple-darwin
+            apple_signing_identity: "-"
 
     steps:
       - name: Checkout
@@ -24,6 +45,8 @@ jobs:
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_target }}
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
@@ -37,9 +60,11 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPLE_SIGNING_IDENTITY: ${{ matrix.apple_signing_identity }}
         with:
           tagName: v__VERSION__
           releaseName: "v__VERSION__"
           releaseBody: "See the assets to download this version and install."
           releaseDraft: false
           prerelease: false
+          args: ${{ matrix.args }}

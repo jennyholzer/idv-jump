@@ -1,6 +1,6 @@
 [package]
 name = "idv-jump"
-version = "2.0.0"
+version = "2.1.0"
 description = "追逐织梦兔小工具"
 authors = ["kk"]
 edition = "2021"
